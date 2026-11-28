@@ -1,10 +1,10 @@
 Module module() {
   module(name: "gallery", version: 2,
     exports: ["application", "catalog", "general", "layout", "navigation", "inputs", "display", "overlays", "status", "surface"],
-    dependencies: [dependency(repository: "github", name: "ui.desktop", version: 12), dependency(repository: "github", name: "ui.desktop.kit", version: 16),
+    dependencies: [dependency(repository: "github", name: "ui.desktop", version: 12), dependency(repository: "github", name: "ui.desktop.kit", version: 17),
       dependency(repository: "github", name: "ui", version: 11),
       dependency(repository: "github", name: "ui.theme", version: 5),
       dependency(repository: "norm", name: "java.base", version: 1)],
-    binding: jarBinding(target: mavenJar(group: "dev.normlanguage", artifact: "ui-desktop-gallery", version: "8", resolution: sha256("8e6450d674f3003b0d28e9a04d141257bf1cafb422065bc8acb71bc4dd5795aa")),
+    binding: jarBinding(target: mavenJar(group: "dev.normlanguage", artifact: "ui-desktop-gallery", version: "9", resolution: sha256("45fed161e9a1bb8087c4cf35907cefb52e39a617515e0412a512e8dd5ac331aa")),
       api: [jarType(name: "dev.normlanguage.ui.gallery.GallerySupport", alias: "internal.GallerySupport", members: ["capture", "requireButton", "resourceText"])]))
 }

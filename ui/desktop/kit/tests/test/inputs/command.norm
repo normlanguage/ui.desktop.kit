@@ -1,0 +1,82 @@
+package ui.desktop.kit.test.inputs
+
+import std.concurrent.Task
+import std.context.currentContext
+import std.core.Exception
+import std.core.Unit
+import std.testing.Test
+import ui.ReactiveRuntime
+import ui.UiScheduler
+import ui.ViewScope
+import ui.desktop.kit.Button
+import ui.desktop.kit.CommandButton
+
+private class CommandQueue implements UiScheduler {
+  List<Task<Unit>> tasks = []
+  List<Function<Void()>> deliveries = []
+  Void track(Task<Unit> termination) { tasks.add(termination) }
+  Void later(Function<Void()> action) { deliveries.add(action) }
+  Void drain() {
+    for task : tasks { task.await() }
+    for deliveries.size() > 0 {
+      var batch = deliveries
+      deliveries = []
+      for action : batch { action() }
+    }
+  }
+}
+
+private Button control(CommandButton<String, String> command) {
+  switch command.build() {
+    case Button button { break button }
+    case _ { throw Exception(message: "expected styled Button") }
+  }
+}
+
+@Test
+Void commandCapturesInputAndDeliversOnceOnItsView() {
+  var queue = CommandQueue()
+  var runtime = ReactiveRuntime()
+  var scope = ViewScope(runtime: runtime, scheduler: queue)
+  var input = Cell<String>(value: "first")
+  var results = Cell<List<String>>(value: [])
+  var command = CommandButton<String, String>(text: "Get", read: () {
+    require(condition: currentContext<ViewScope>() == scope, message: "read on view")
+    input.value
+  }, run: (text) { text + "!" }, completed: (text) {
+    require(condition: currentContext<ViewScope>() == scope, message: "deliver on view")
+    results.value.add(text)
+  })
+  var click = scope.bind(control(command).action)
+  click()
+  input.value = "second"
+  click()
+  require(condition: !control(command).enabled && results.value.size() == 0 && queue.tasks.size() == 1,
+    message: "single pending invocation")
+  queue.drain()
+  require(condition: control(command).enabled && results.value == ["first!"], message: "captured initial value")
+  click()
+  scope.close()
+  queue.drain()
+  require(condition: results.value == ["first!"], message: "unmounted view receives no completion")
+  runtime.close()
+}
+
+@Test
+Void failedCommandReenablesButtonAndReportsOnView() {
+  var queue = CommandQueue()
+  var runtime = ReactiveRuntime()
+  var scope = ViewScope(runtime: runtime, scheduler: queue)
+  var results = Cell<List<String>>(value: [])
+  var command = CommandButton<String, String>(text: "Get", read: () { "address" },
+    run: (text) { throw Exception(message: text) }, completed: (text) { results.value.add("unexpected") },
+    failed: (error) {
+      require(condition: currentContext<ViewScope>() == scope, message: "report on view")
+      results.value.add(error.message)
+    })
+  scope.execute(control(command).action)
+  queue.drain()
+  require(condition: control(command).enabled && results.value == ["address"], message: "failed command can retry")
+  scope.close()
+  runtime.close()
+}
