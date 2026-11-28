@@ -1,0 +1,83 @@
+package ui.desktop.kit.test.inputs
+
+import std.concurrent.Task
+import std.concurrent.async
+import std.context.currentContext
+import std.core.Exception
+import std.core.Unit
+import std.testing.Test
+import ui.ReactiveRuntime
+import ui.UiScheduler
+import ui.ViewScope
+import ui.desktop.kit.Button
+
+private class DeliveryQueue implements UiScheduler {
+  List<Task<Unit>> tasks = []
+  List<Function<Void()>> deliveries = []
+  Void track(Task<Unit> termination) { tasks.add(termination) }
+  Void later(Function<Void()> action) { deliveries.add(action) }
+  Void drain() {
+    for task : tasks { task.await() }
+    for deliveries.size() > 0 {
+      var batch = deliveries
+      deliveries = []
+      for action : batch { action() }
+    }
+  }
+}
+
+@Test
+Void asyncButtonCapturesInputAndDeliversOnItsView() {
+  var queue = DeliveryQueue()
+  var runtime = ReactiveRuntime()
+  var scope = ViewScope(runtime: runtime, scheduler: queue)
+  var input = Cell<String>(value: "first")
+  var busy = Cell<Boolean>(value: false)
+  var results = Cell<List<String>>(value: [])
+  var button = Button(text: "Get", action: () {
+    if busy.value { return }
+    var text = input.value
+    busy.value = true
+    async { text + "!" } then {
+      require(condition: currentContext<ViewScope>() == scope, message: "deliver on view")
+      results.value.add(result)
+      busy.value = false
+    }
+    return
+  })
+  var click = scope.bind(button.action)
+  click()
+  input.value = "second"
+  click()
+  require(condition: busy.value && results.value.size() == 0 && queue.tasks.size() == 1,
+    message: "single pending invocation")
+  queue.drain()
+  require(condition: !busy.value && results.value == ["first!"], message: "captured initial value")
+  click()
+  scope.close()
+  queue.drain()
+  require(condition: results.value == ["first!"], message: "unmounted view receives no completion")
+  runtime.close()
+}
+
+@Test
+Void asyncButtonReportsFailureOnItsView() {
+  var queue = DeliveryQueue()
+  var runtime = ReactiveRuntime()
+  var scope = ViewScope(runtime: runtime, scheduler: queue)
+  var results = Cell<List<String>>(value: [])
+  var button = Button(text: "Get", action: () {
+    async<String> { throw Exception(message: "address") } then {
+      results.value.add("unexpected")
+    } error {
+      require(condition: currentContext<ViewScope>() == scope, message: "report on view")
+      results.value.add(failure.message)
+    }
+    return
+  })
+  scope.execute(button.action)
+  queue.drain()
+  require(condition: results.value == ["address"], message: "failure delivered once")
+  scope.close()
+  runtime.close()
+}

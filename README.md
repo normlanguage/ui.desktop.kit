@@ -6,12 +6,12 @@ Built with [Norm](https://github.com/normlanguage/Norm).
 
 JavaFX components built on [ui](https://github.com/normlanguage/ui), [ui.desktop](https://github.com/normlanguage/ui.desktop), and [ui.theme](https://github.com/normlanguage/ui.theme).
 
-`CommandButton<I, O>` reads its input on click, runs an ordinary `O(I)` function on a scope-owned worker, and delivers its result or error on the UI thread. Pass an input snapshot to `run` and update widgets in `completed` or `failed`. The styled button disables itself until the command finishes. Removing it cancels pending delivery. Use `runCommand(work: ..., completed: ..., failed: ...)` from the same view scope for keyboard, switch, and initialization events.
+Use a regular `Button` for background work. Read the input in its `action`, run the blocking call in `async { ... }`, and update the widgets in `then { ... }` or `error { ... }`. Import `std.concurrent.async`. The view schedules both handlers on the UI thread and cancels pending delivery when it closes. Bind `enabled` or `loading` to view state if the action should run only once at a time. Keyboard, switch, and initialization handlers use the same pattern.
 
 ## Use
 
 ```norm
-dependency(repository: "github", name: "ui.desktop.kit", version: 16)
+dependency(repository: "github", name: "ui.desktop.kit", version: 19)
 ```
 
 Set `Card(sectionGap: 12.0, ...)` to separate a custom header or footer from the body. The default is zero.
