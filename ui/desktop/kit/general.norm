@@ -1,5 +1,7 @@
 package ui.desktop.kit
 
+import std.concurrent.async
+import std.core.Exception
 import ui.Widget
 import ui.NodeKey
 import ui.Binding
@@ -45,6 +47,40 @@ value Button implements Widget {
         var callback = scope.bind(action)
         navigationLayoutAdapterButtonAction(arg0: control, arg1: callback)
       }, applyTheme: (control, snapshot) { styleButton(control: control, tone: tone, appearance: appearance) }, close: (control) { control.close() }, key: key, enabled: enabled)
+  }
+}
+
+class CommandButton<I, O> implements Widget {
+  String text
+  Function<I()> read
+  Function<O(I)> run
+  Function<Void(O)> completed
+  Function<Void(Exception)>? failed = null
+  Boolean enabled = true
+  private Boolean running = false
+
+  private Void submit() {
+    if running || !enabled { return }
+    running = true
+    try {
+      var input = read()
+      var work = run
+      async<O> { work(input) }.then((O result) {
+        running = false
+        completed(result)
+      }).error { this.reject(failure) }
+    } catch Exception error { this.reject(error) }
+  }
+
+  private Void reject(Exception error) {
+    running = false
+    var handler = failed
+    if handler == null { throw error }
+    handler(error)
+  }
+
+  Widget build() {
+    Button(text: text, action: this.submit, enabled: enabled && !running, loading: running)
   }
 }
 

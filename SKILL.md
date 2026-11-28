@@ -1,6 +1,6 @@
 # ui.desktop.kit Skill
 
-Use this skill to work with Norm module `ui.desktop.kit` version 10. Use only declarations listed below.
+Use this skill to work with Norm module `ui.desktop.kit` version 17. Use only declarations listed below.
 
 ## `ui.desktop.kit`
 
@@ -583,10 +583,6 @@ Returns: `Widget`
 value Card implements Widget
 ```
 
-#### `sectionGap`
-
-Optional spacing between the body and a custom header or footer, in logical pixels. Defaults to `0.0`.
-
 #### `content`
 
 ```norm
@@ -642,6 +638,14 @@ NodeKey? key
 ```
 
 Type: `NodeKey?`
+
+#### `sectionGap`
+
+```norm
+Double sectionGap
+```
+
+Type: `Double`
 
 #### `build`
 
@@ -2183,6 +2187,38 @@ Function<Void()> action
 
 Type: `Function<Void()>`
 
+#### `icon`
+
+```norm
+String? icon
+```
+
+Type: `String?`
+
+#### `iconSize`
+
+```norm
+Integer iconSize
+```
+
+Type: `Integer`
+
+#### `iconOnly`
+
+```norm
+Boolean iconOnly
+```
+
+Type: `Boolean`
+
+#### `selected`
+
+```norm
+Boolean selected
+```
+
+Type: `Boolean`
+
 #### `enabled`
 
 ```norm
@@ -2222,6 +2258,73 @@ NodeKey? key
 ```
 
 Type: `NodeKey?`
+
+#### `build`
+
+```norm
+Widget build()
+```
+
+Returns: `Widget`
+
+### `CommandButton`
+
+```norm
+class CommandButton<I, O> implements Widget
+```
+
+Type parameters:
+
+- `I`
+- `O`
+
+#### `text`
+
+```norm
+String text
+```
+
+Type: `String`
+
+#### `read`
+
+```norm
+Function<I()> read
+```
+
+Type: `Function<I()>`
+
+#### `run`
+
+```norm
+Function<O(I)> run
+```
+
+Type: `Function<O(I)>`
+
+#### `completed`
+
+```norm
+Function<Void(O)> completed
+```
+
+Type: `Function<Void(O)>`
+
+#### `failed`
+
+```norm
+Function<Void(Exception)>? failed
+```
+
+Type: `Function<Void(Exception)>?`
+
+#### `enabled`
+
+```norm
+Boolean enabled
+```
+
+Type: `Boolean`
 
 #### `build`
 
@@ -4345,6 +4448,42 @@ Boolean isLoading()
 
 Returns: `Boolean`
 
+#### `setIconLiteral`
+
+```norm
+Void setIconLiteral(String? arg0)
+```
+
+Parameters:
+
+- `arg0`: `String?`
+
+Returns: `Void`
+
+#### `setIconOnly`
+
+```norm
+Void setIconOnly(Boolean arg0)
+```
+
+Parameters:
+
+- `arg0`: `Boolean`
+
+Returns: `Void`
+
+#### `setIconSize`
+
+```norm
+Void setIconSize(Integer arg0)
+```
+
+Parameters:
+
+- `arg0`: `Integer`
+
+Returns: `Void`
+
 #### `setLoading`
 
 ```norm
@@ -4366,6 +4505,18 @@ Void setOnAction(Function<Void(ActionEvent?)>? arg0)
 Parameters:
 
 - `arg0`: `Function<Void(ActionEvent?)>?`
+
+Returns: `Void`
+
+#### `setSelected`
+
+```norm
+Void setSelected(Boolean arg0)
+```
+
+Parameters:
+
+- `arg0`: `Boolean`
 
 Returns: `Void`
 
@@ -10788,6 +10939,18 @@ ObservableList<Tab>? getTabs()
 
 Returns: `ObservableList<Tab>?`
 
+#### `setHeaderVisible`
+
+```norm
+Void setHeaderVisible(Boolean arg0)
+```
+
+Parameters:
+
+- `arg0`: `Boolean`
+
+Returns: `Void`
+
 ### `tabsNew`
 
 ```norm
@@ -13818,6 +13981,14 @@ Binding<Integer> selected
 
 Type: `Binding<Integer>`
 
+#### `showHeader`
+
+```norm
+Boolean showHeader
+```
+
+Type: `Boolean`
+
 #### `key`
 
 ```norm
@@ -14292,6 +14463,132 @@ NodeKey? key
 ```
 
 Type: `NodeKey?`
+
+#### `build`
+
+```norm
+Widget build()
+```
+
+Returns: `Widget`
+
+## `ui.desktop.kit`
+
+Source: `workbench.norm`
+
+### `NavigationItem`
+
+```norm
+value NavigationItem implements Widget
+```
+
+#### `title`
+
+```norm
+String title
+```
+
+Type: `String`
+
+#### `action`
+
+```norm
+Function<Void()> action
+```
+
+Type: `Function<Void()>`
+
+#### `subtitle`
+
+```norm
+String subtitle
+```
+
+Type: `String`
+
+#### `selected`
+
+```norm
+Boolean selected
+```
+
+Type: `Boolean`
+
+#### `key`
+
+```norm
+NodeKey? key
+```
+
+Type: `NodeKey?`
+
+#### `build`
+
+```norm
+Widget build()
+```
+
+Returns: `Widget`
+
+### `SectionHeading`
+
+```norm
+value SectionHeading implements Widget
+```
+
+#### `title`
+
+```norm
+String title
+```
+
+Type: `String`
+
+#### `description`
+
+```norm
+String description
+```
+
+Type: `String`
+
+#### `build`
+
+```norm
+Widget build()
+```
+
+Returns: `Widget`
+
+### `SettingRow`
+
+```norm
+value SettingRow implements Widget
+```
+
+#### `title`
+
+```norm
+String title
+```
+
+Type: `String`
+
+#### `control`
+
+```norm
+Widget control
+```
+
+Type: `Widget`
+
+#### `description`
+
+```norm
+String description
+```
+
+Type: `String`
 
 #### `build`
 
