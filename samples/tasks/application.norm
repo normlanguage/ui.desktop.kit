@@ -2,7 +2,7 @@ package tasks
 
 import std.application.applicationDirectory
 import std.filesystem.Path
-import std.core.Exception
+import ui.desktop.kit.runCommand
 import ui.NodeKey
 import ui.Widget
 import ui.Binding
@@ -39,6 +39,7 @@ class TaskBoard implements Widget {
   Boolean dirty = false
   String status = ""
   List<TaskItem> items = []
+  private Boolean busy = false
   private Boolean loaded = false
   private Integer nextId = 1
   private CloseRequest? closing = null
@@ -46,14 +47,16 @@ class TaskBoard implements Widget {
   Void init() { this.load() }
 
   Void load() {
+    if busy { return }
+    busy = true
     loaded = false
-    try {
-      var snapshot = store.load()
+    runCommand<TaskSnapshot>(work: store.load, completed: (snapshot) {
       items = snapshot.items
       nextId = snapshot.nextId
-      this.loaded = true
+      loaded = true
+      busy = false
       status = ""
-    } catch Exception error { status = error.message }
+    }, failed: (failure) { busy = false status = failure.message })
   }
 
   Void add() {
@@ -78,14 +81,16 @@ class TaskBoard implements Widget {
     dirty = true
   }
 
-  Boolean save() {
-    if !loaded { return false }
-    try {
-      store.save(TaskSnapshot(nextId: nextId, items: items))
-      dirty = false
-      status = "已保存"
-      return true
-    } catch Exception error { status = error.message return false }
+  Void save() {
+    if !loaded || busy { return }
+    var snapshot = TaskSnapshot(nextId: nextId, items: items)
+    var destination = store
+    busy = true
+    runCommand<TaskSnapshot>(work: () { destination.save(snapshot) snapshot }, completed: (saved) {
+      dirty = nextId != saved.nextId || items != saved.items
+      status = if dirty { "已保存，仍有新更改" } else { "已保存" }
+      busy = false
+    }, failed: (failure) { busy = false status = failure.message })
   }
 
   Void requestClose(CloseRequest request) {
@@ -106,7 +111,7 @@ class TaskBoard implements Widget {
         Row(gap: 10.0) {
           Input(key: NodeKey.Named("task-title"), placeholder: "添加任务，按回车确认", value: Binding<String>(read: () { draft }, write: (String next) { draft = next }), submit: this.add)
           Button(key: NodeKey.Named("task-add"), text: "添加", action: this.add, enabled: loaded && !draft.isBlank)
-          Button(key: NodeKey.Named("task-save"), text: "保存", action: () { this.save() return }, enabled: loaded && dirty)
+          Button(key: NodeKey.Named("task-save"), text: "保存", action: this.save, enabled: loaded && dirty && !busy)
         }
         Row(gap: 12.0) {
           Input(placeholder: "搜索任务", value: Binding<String>(read: () { query }, write: (String next) { query = next }))
@@ -122,7 +127,7 @@ class TaskBoard implements Widget {
             })
         })
         if status != "" { Text(status) }
-        if !loaded { Button(text: "重新加载", action: this.load) }
+        if !loaded { Button(text: "重新加载", action: this.load, enabled: !busy) }
         if closing != null {
           Row(gap: 10.0) {
             Text("还有未保存的更改")
