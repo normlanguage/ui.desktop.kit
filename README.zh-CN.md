@@ -6,7 +6,7 @@
 
 基于 [ui](https://github.com/normlanguage/ui)、[ui.desktop](https://github.com/normlanguage/ui.desktop)和 [ui.theme](https://github.com/normlanguage/ui.theme)的 JavaFX 组件库。
 
-`CommandButton<I, O>` 在点击时用 `read` 读取输入，在组件持有的工作线程上执行普通的 `O(I)` 函数，再在 UI 线程调用 `completed` 或 `failed`。给 `run` 传入输入快照，在结果回调里更新界面。按钮在执行期间自动禁用，移除按钮会取消待投递的结果。
+`CommandButton<I, O>` 在点击时用 `read` 读取输入，在组件持有的工作线程上执行普通的 `O(I)` 函数，再在 UI 线程调用 `completed` 或 `failed`。给 `run` 传入输入快照，在结果回调里更新界面。按钮在执行期间自动禁用，移除按钮会取消待投递的结果。键盘、开关和初始化事件可以在视图作用域内调用 `runCommand(work: ..., completed: ..., failed: ...)`。
 
 ## 使用
 
