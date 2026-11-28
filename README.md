@@ -6,7 +6,7 @@ Built with [Norm](https://github.com/normlanguage/Norm).
 
 JavaFX components built on [ui](https://github.com/normlanguage/ui), [ui.desktop](https://github.com/normlanguage/ui.desktop), and [ui.theme](https://github.com/normlanguage/ui.theme).
 
-`CommandButton<I, O>` reads its input on click, runs an ordinary `O(I)` function on a scope-owned worker, and delivers its result or error on the UI thread. Pass an input snapshot to `run` and update widgets in `completed` or `failed`. The styled button disables itself until the command finishes. Removing it cancels pending delivery.
+`CommandButton<I, O>` reads its input on click, runs an ordinary `O(I)` function on a scope-owned worker, and delivers its result or error on the UI thread. Pass an input snapshot to `run` and update widgets in `completed` or `failed`. The styled button disables itself until the command finishes. Removing it cancels pending delivery. Use `runCommand(work: ..., completed: ..., failed: ...)` from the same view scope for keyboard, switch, and initialization events.
 
 ## Use
 

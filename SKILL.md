@@ -1,6 +1,6 @@
 # ui.desktop.kit Skill
 
-Use this skill to work with Norm module `ui.desktop.kit` version 17. Use only declarations listed below.
+Use this skill to work with Norm module `ui.desktop.kit` version 18. Use only declarations listed below.
 
 ## `ui.desktop.kit`
 
@@ -2266,6 +2266,24 @@ Widget build()
 ```
 
 Returns: `Widget`
+
+### `runCommand`
+
+```norm
+Void runCommand<T>(Function<T()> work, Function<Void(T)> completed, Function<Void(Exception)> failed)
+```
+
+Type parameters:
+
+- `T`
+
+Parameters:
+
+- `work`: `Function<T()>`
+- `completed`: `Function<Void(T)>`
+- `failed`: `Function<Void(Exception)>`
+
+Returns: `Void`
 
 ### `CommandButton`
 

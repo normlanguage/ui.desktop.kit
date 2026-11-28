@@ -50,6 +50,11 @@ value Button implements Widget {
   }
 }
 
+Void runCommand<T>(Function<T()> work, Function<Void(T)> completed, Function<Void(Exception)> failed) {
+  async<T> { work() }.then(completed).error(failed)
+  return
+}
+
 class CommandButton<I, O> implements Widget {
   String text
   Function<I()> read
@@ -65,10 +70,10 @@ class CommandButton<I, O> implements Widget {
     try {
       var input = read()
       var work = run
-      async<O> { work(input) }.then((O result) {
+      runCommand<O>(work: () { work(input) }, completed: (O result) {
         running = false
         completed(result)
-      }).error { this.reject(failure) }
+      }, failed: this.reject)
     } catch Exception error { this.reject(error) }
   }
 
