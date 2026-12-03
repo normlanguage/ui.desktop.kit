@@ -1,8 +1,8 @@
 package tasks
 
+import std.concurrent.async
 import std.application.applicationDirectory
 import std.filesystem.Path
-import ui.desktop.kit.runCommand
 import ui.NodeKey
 import ui.Widget
 import ui.Binding
@@ -50,13 +50,18 @@ class TaskBoard implements Widget {
     if busy { return }
     busy = true
     loaded = false
-    runCommand<TaskSnapshot>(work: store.load, completed: (snapshot) {
-      items = snapshot.items
-      nextId = snapshot.nextId
+    var source = store
+    async {
+      source.load()
+    } then {
+      items = result.items
+      nextId = result.nextId
       loaded = true
       busy = false
       status = ""
-    }, failed: (failure) { busy = false status = failure.message })
+    } error {
+      busy = false status = failure.message
+    }
   }
 
   Void add() {
@@ -86,11 +91,15 @@ class TaskBoard implements Widget {
     var snapshot = TaskSnapshot(nextId: nextId, items: items)
     var destination = store
     busy = true
-    runCommand<TaskSnapshot>(work: () { destination.save(snapshot) snapshot }, completed: (saved) {
-      dirty = nextId != saved.nextId || items != saved.items
+    async {
+      destination.save(snapshot) snapshot
+    } then {
+      dirty = nextId != result.nextId || items != result.items
       status = if dirty { "已保存，仍有新更改" } else { "已保存" }
       busy = false
-    }, failed: (failure) { busy = false status = failure.message })
+    } error {
+      busy = false status = failure.message
+    }
   }
 
   Void requestClose(CloseRequest request) {

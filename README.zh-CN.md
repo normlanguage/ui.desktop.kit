@@ -6,12 +6,12 @@
 
 基于 [ui](https://github.com/normlanguage/ui)、[ui.desktop](https://github.com/normlanguage/ui.desktop)和 [ui.theme](https://github.com/normlanguage/ui.theme)的 JavaFX 组件库。
 
-`CommandButton<I, O>` 在点击时用 `read` 读取输入，在组件持有的工作线程上执行普通的 `O(I)` 函数，再在 UI 线程调用 `completed` 或 `failed`。给 `run` 传入输入快照，在结果回调里更新界面。按钮在执行期间自动禁用，移除按钮会取消待投递的结果。键盘、开关和初始化事件可以在视图作用域内调用 `runCommand(work: ..., completed: ..., failed: ...)`。
+普通 `Button` 就能执行后台任务。导入 `std.concurrent.async`，在 `action` 中读取输入，在 `async { ... }` 中执行耗时操作，在 `then { ... }` 或 `error { ... }` 中更新界面。两个回调都由视图调度到 UI 线程，视图关闭时会取消尚未投递的回调。如果需要防止重复提交，可以用视图状态控制按钮的 `enabled` 或 `loading`。回车、开关和初始化事件也可以使用同样的写法。
 
 ## 使用
 
 ```norm
-dependency(repository: "github", name: "ui.desktop.kit", version: 16)
+dependency(repository: "github", name: "ui.desktop.kit", version: 19)
 ```
 
 公开 Norm 控件、绑定与字段模型由 [module.norm](ui/desktop/kit/module.norm)定义。原生组件适配器属于内部实现。应用需要 JavaFX 类型时，使用 `ui.desktop.native.*` 与 [nativeComponent](https://github.com/normlanguage/ui.desktop/blob/main/ui/desktop/native.norm)。

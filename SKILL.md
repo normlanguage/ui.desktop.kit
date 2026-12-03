@@ -1,6 +1,6 @@
 # ui.desktop.kit Skill
 
-Use this skill to work with Norm module `ui.desktop.kit` version 18. Use only declarations listed below.
+Use this skill to work with Norm module `ui.desktop.kit` version 19. Use only declarations listed below.
 
 ## `ui.desktop.kit`
 
@@ -2258,91 +2258,6 @@ NodeKey? key
 ```
 
 Type: `NodeKey?`
-
-#### `build`
-
-```norm
-Widget build()
-```
-
-Returns: `Widget`
-
-### `runCommand`
-
-```norm
-Void runCommand<T>(Function<T()> work, Function<Void(T)> completed, Function<Void(Exception)> failed)
-```
-
-Type parameters:
-
-- `T`
-
-Parameters:
-
-- `work`: `Function<T()>`
-- `completed`: `Function<Void(T)>`
-- `failed`: `Function<Void(Exception)>`
-
-Returns: `Void`
-
-### `CommandButton`
-
-```norm
-class CommandButton<I, O> implements Widget
-```
-
-Type parameters:
-
-- `I`
-- `O`
-
-#### `text`
-
-```norm
-String text
-```
-
-Type: `String`
-
-#### `read`
-
-```norm
-Function<I()> read
-```
-
-Type: `Function<I()>`
-
-#### `run`
-
-```norm
-Function<O(I)> run
-```
-
-Type: `Function<O(I)>`
-
-#### `completed`
-
-```norm
-Function<Void(O)> completed
-```
-
-Type: `Function<Void(O)>`
-
-#### `failed`
-
-```norm
-Function<Void(Exception)>? failed
-```
-
-Type: `Function<Void(Exception)>?`
-
-#### `enabled`
-
-```norm
-Boolean enabled
-```
-
-Type: `Boolean`
 
 #### `build`
 
